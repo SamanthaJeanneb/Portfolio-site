@@ -561,24 +561,6 @@ function Easel() {
   )
 }
 
-function Pumpkin({ lit }: { lit: boolean }) {
-  const [cx, cy] = pr(25, 92, 0)
-  const y = cy - 16
-  return (
-    <g>
-      <ellipse cx={cx} cy={y} rx={24} ry={17} className="ln" fill="var(--f2)" />
-      <ellipse cx={cx} cy={y} rx={14} ry={17} className="ln faint" fill="none" />
-      <ellipse cx={cx} cy={y} rx={5} ry={17} className="ln faint" fill="none" />
-      <path d={`M${cx} ${y - 17} q 1 -7 6 -10`} className="ln thick" fill="none" />
-      <g className={`face ${lit ? "lit" : ""}`}>
-        <path d={`M${cx - 12} ${y - 2} l 4 -7 l 4 7 z`} />
-        <path d={`M${cx + 4} ${y - 2} l 4 -7 l 4 7 z`} />
-        <path d={`M${cx - 13} ${y + 4} q 13 10 26 0 l -4 3 l -3 -3 l -3 3 l -3 -3 l -3 3 l -3 -3 l -3 3 z`} />
-      </g>
-    </g>
-  )
-}
-
 /* ----------------------------------------------------------------------------- scene */
 
 export function Scene({
@@ -644,10 +626,6 @@ export function Scene({
 
       <Hot id="art" label="Art: drawing, painting, photography" {...hp}>
         <Easel />
-      </Hot>
-
-      <Hot id="lights" label={lit ? "Blow out the pumpkin" : "Light the pumpkin"} {...hp}>
-        <Pumpkin lit={lit} />
       </Hot>
 
       {/* labels */}
