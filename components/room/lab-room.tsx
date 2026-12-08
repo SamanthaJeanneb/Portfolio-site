@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { books, hackathons, hardware, type RoomLink } from "@/data/room"
 import { Scene, type HotId } from "./scene"
+import { getAllArticles } from "@/lib/articles"
+
+const mentions = getAllArticles()
 
 type PanelId = "hackathons" | "hardware" | "books"
 
@@ -243,9 +246,36 @@ export default function LabRoom({ email, bookingUrl, linkedin, github }: Props) 
         <Scene active={active} setActive={setActive} onActivate={onActivate} lit={lit} bookCount={books.length} />
       </div>
 
-      <p className="text-center text-zinc-500 text-sm px-6 pb-10 -mt-2">
-        I build things, write code, and explore the intersection of AI and design. Click around.
-      </p>
+      <section aria-labelledby="mentions-heading" className="w-full max-w-3xl mx-auto px-6 sm:px-8 pt-6 pb-16">
+        <h2
+          id="mentions-heading"
+          className="font-mono text-xs tracking-[0.25em] uppercase text-zinc-500 mb-4 flex items-center gap-2"
+        >
+          <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#ff6a1a]" aria-hidden />
+          Mentioned in
+        </h2>
+        <ul className="divide-y divide-zinc-900 border-y border-zinc-900">
+          {mentions.map((a) => (
+            <li key={a.id}>
+              <a
+                href={a.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-6 py-3"
+              >
+                <span className="font-mono text-xs text-zinc-600 sm:w-32 shrink-0">{a.date}</span>
+                <span className="flex-1 text-zinc-300 group-hover:text-white transition-colors">
+                  {a.title}
+                  <span className="text-zinc-600 italic"> · {a.publication}</span>
+                </span>
+                <span className="hidden sm:inline text-zinc-700 group-hover:text-[#ff6a1a] transition-colors" aria-hidden>
+                  ↗
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       {panel && <Panel id={panel.id} focus={panel.focus} onClose={close} />}
     </main>
