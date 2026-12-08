@@ -3,7 +3,7 @@
 import type React from "react"
 import { Box, Frustum, Ln, Poly, flat, pr, ring, rng, shift, wallL, wallR, type V } from "./iso"
 
-export type HotId = "hackathons" | "hardware" | "books" | "bio" | "blog" | "art" | "mtg" | "calendar" | "lights"
+export type HotId = "hackathons" | "hardware" | "books" | "bio" | "blog" | "art" | "mtg" | "calendar" | "press" | "lights"
 
 type HotProps = {
   id: HotId
@@ -561,6 +561,37 @@ function Easel() {
   )
 }
 
+function Newspapers() {
+  // a stack of papers on the floor next to the desk -> press mentions
+  const sheets = [
+    [5, 87, 0, 14, 10],
+    [5.8, 87.5, 1.1, 13.4, 9.5],
+    [4.8, 87.2, 2.2, 14, 9.8],
+    [5.6, 87.7, 3.3, 13.2, 9.3],
+    [5.2, 87.4, 4.4, 13.6, 9.6],
+  ]
+  const top = sheets[sheets.length - 1]
+  const [tx, ty, tz, tw, td] = top
+  const Z = tz + 1.1 + 0.05
+  return (
+    <g>
+      {sheets.map(([x, y, z, w, d], i) => (
+        <Box key={i} x={x} y={y} z={z} w={w} d={d} h={1.1} />
+      ))}
+      {/* masthead + headline + columns on the top paper */}
+      <Poly v={flat(Z, tx + 1, tx + 2.6, ty + 0.8, ty + td - 0.8)} fill="var(--acc-dim)" className="acc" />
+      <Ln v={[[tx + 3.6, ty + 0.8, Z], [tx + 3.6, ty + td - 0.8, Z]]} />
+      {[5, 6.6, 8.2, 9.8, 11.4].map((dx) => (
+        <Ln key={dx} v={[[tx + dx, ty + 0.8, Z], [tx + dx, ty + td / 2 - 0.4, Z]]} className="faint" />
+      ))}
+      <Poly v={flat(Z, tx + 4.6, tx + 12, ty + td / 2 + 0.3, ty + td - 0.8)} fill="var(--f2)" className="faint" />
+      {/* a rolled paper leaning on the stack */}
+      <Box x={20.5} y={89} z={0} w={2} d={2} h={11} />
+      <Ln v={[[22.5, 89, 8.5], [22.5, 91, 8.5]]} className="acc" />
+    </g>
+  )
+}
+
 /* ----------------------------------------------------------------------------- scene */
 
 export function Scene({
@@ -621,6 +652,10 @@ export function Scene({
         <Poly v={wallL(7.3, 47, 73, 34, 50.5)} fill="transparent" className="hit" />
       </Hot>
 
+      <Hot id="press" label="Mentioned in: press and articles" {...hp}>
+        <Newspapers />
+      </Hot>
+
       <Chair />
       <CoffeeTable {...hp} />
 
@@ -634,6 +669,7 @@ export function Scene({
       <Label at={[70, 0, 62]} text="HARDWARE" id="hardware" active={active} />
       <Label at={[38.75, 0, 55]} text="BIO" id="bio" active={active} />
       <Label at={[0, 92.5, 50]} text="CALENDAR" id="calendar" active={active} />
+      <Label at={[12, 92, 15]} text="PRESS" id="press" active={active} />
       <Label at={[47, 59, 21]} text="BLOG" id="blog" active={active} anchor="end" />
       <Label at={[69, 67, 9]} text="MTG" id="mtg" active={active} anchor="start" />
       <Label at={[84, 49, 33]} text="ART" id="art" active={active} anchor="end" />

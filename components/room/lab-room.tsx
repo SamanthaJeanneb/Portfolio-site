@@ -9,7 +9,7 @@ import { getAllArticles } from "@/lib/articles"
 
 const mentions = getAllArticles()
 
-type PanelId = "hackathons" | "hardware" | "books"
+type PanelId = "hackathons" | "hardware" | "books" | "press"
 
 type Props = {
   email: string
@@ -60,13 +60,16 @@ function Panel({ id, focus, onClose }: { id: PanelId; focus?: string; onClose: (
     }
   }, [onClose, focus])
 
-  const title = id === "hackathons" ? "the trophy shelf" : id === "hardware" ? "the workbench" : "the bookshelf"
+  const title =
+    id === "hackathons" ? "the trophy shelf" : id === "hardware" ? "the workbench" : id === "press" ? "the newspaper stack" : "the bookshelf"
   const sub =
     id === "hackathons"
       ? "Hackathon projects. Won 7, then became an MLH Coach."
       : id === "hardware"
         ? "Things I'm building that you can hold in your hands."
-        : "Books I've read."
+        : id === "press"
+          ? "Articles I've been mentioned in."
+          : "Books I've read."
 
   return (
     <div className="room-panel-backdrop" onClick={onClose}>
@@ -135,6 +138,38 @@ function Panel({ id, focus, onClose }: { id: PanelId; focus?: string; onClose: (
           </ul>
         )}
 
+        {id === "press" && (
+          <ul className="space-y-5">
+            {mentions.map((a) => (
+              <li key={a.id} className="border-t border-zinc-800 pt-4">
+                <div className="flex items-baseline justify-between gap-4">
+                  <h3 className="font-bold text-white">
+                    <a href={a.url} target="_blank" rel="noopener noreferrer" className="hover:text-[var(--acc)] transition-colors">
+                      {a.title}
+                    </a>
+                  </h3>
+                  <span className="room-mono text-xs text-zinc-500 shrink-0">{a.date}</span>
+                </div>
+                <p className="text-sm text-zinc-500 italic">{a.publication}</p>
+                {a.excerpt && <p className="mt-1.5 text-zinc-300 line-clamp-3">{a.excerpt}</p>}
+                <div className="mt-1.5 text-sm">
+                  <a href={a.url} target="_blank" rel="noopener noreferrer" className={link}>
+                    read the article
+                  </a>
+                  {a.videoUrl && (
+                    <>
+                      <span className="text-zinc-600"> · </span>
+                      <a href={a.videoUrl} target="_blank" rel="noopener noreferrer" className={link}>
+                        watch the video
+                      </a>
+                    </>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+
         {id === "books" &&
           (books.length ? (
             <ul className="space-y-3">
@@ -164,7 +199,7 @@ export default function LabRoom({ email, bookingUrl, linkedin, github }: Props) 
   useEffect(() => {
     const read = () => {
       const h = window.location.hash.replace("#", "")
-      if (h === "hackathons" || h === "hardware" || h === "books") setPanel({ id: h })
+      if (h === "hackathons" || h === "hardware" || h === "books" || h === "press") setPanel({ id: h })
     }
     read()
     window.addEventListener("hashchange", read)
@@ -183,7 +218,7 @@ export default function LabRoom({ email, bookingUrl, linkedin, github }: Props) 
 
   const onActivate = useCallback(
     (id: HotId, focus?: string) => {
-      if (id === "hackathons" || id === "hardware" || id === "books") return openPanel(id, focus)
+      if (id === "hackathons" || id === "hardware" || id === "books" || id === "press") return openPanel(id, focus)
       if (id === "lights") return setLit((v) => !v)
       if (id === "calendar") return void window.open(bookingUrl, "_blank", "noopener,noreferrer")
       const routes: Record<string, string> = { bio: "/about", blog: "/blog", art: "/art", mtg: "/mtg" }
@@ -209,6 +244,9 @@ export default function LabRoom({ email, bookingUrl, linkedin, github }: Props) 
           </button>
           <button className={navBtn} onClick={() => openPanel("books")}>
             books
+          </button>
+          <button className={navBtn} onClick={() => openPanel("press")}>
+            press
           </button>
           <Link className={navBtn} href="/projects">
             projects
@@ -246,36 +284,6 @@ export default function LabRoom({ email, bookingUrl, linkedin, github }: Props) 
         <Scene active={active} setActive={setActive} onActivate={onActivate} lit={lit} bookCount={books.length} />
       </div>
 
-      <section aria-labelledby="mentions-heading" className="w-full max-w-3xl mx-auto px-6 sm:px-8 pt-6 pb-16">
-        <h2
-          id="mentions-heading"
-          className="font-mono text-xs tracking-[0.25em] uppercase text-zinc-500 mb-4 flex items-center gap-2"
-        >
-          <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#ff6a1a]" aria-hidden />
-          Mentioned in
-        </h2>
-        <ul className="divide-y divide-zinc-900 border-y border-zinc-900">
-          {mentions.map((a) => (
-            <li key={a.id}>
-              <a
-                href={a.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-6 py-3"
-              >
-                <span className="font-mono text-xs text-zinc-600 sm:w-32 shrink-0">{a.date}</span>
-                <span className="flex-1 text-zinc-300 group-hover:text-white transition-colors">
-                  {a.title}
-                  <span className="text-zinc-600 italic"> · {a.publication}</span>
-                </span>
-                <span className="hidden sm:inline text-zinc-700 group-hover:text-[#ff6a1a] transition-colors" aria-hidden>
-                  ↗
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
 
       {panel && <Panel id={panel.id} focus={panel.focus} onClose={close} />}
     </main>
